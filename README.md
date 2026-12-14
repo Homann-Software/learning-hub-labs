@@ -12,6 +12,6 @@ Original lab code and accompanying lab documentation in this repository are avai
 
 ## Lab build checks
 
-The [Maven labs workflow](.github/workflows/maven.yml) runs on pushes and pull requests that touch `labs/` or the workflow. It discovers labs with a `pom.xml` in the root of their own folder, then runs `clean verify` for each one. The build uses the Maven Wrapper when present.
+The [Maven labs workflow](.github/workflows/maven.yml) runs on pushes and pull requests that touch `labs/` or the workflow. It discovers labs with a `pom.xml` in the root of their own folder, then runs `clean verify` for each one. CI uses the Maven installation on the GitHub-hosted runner and records its version in the build log.
 
 Java 21 is the default. Add a `.java-version` file with a major version such as `25` to a lab that needs a different JDK. For tests that need a running server, a lab can supply a `ci-verify.sh` script. The workflow runs it from that lab's folder after Maven succeeds.

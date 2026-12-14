@@ -69,12 +69,7 @@ jobs:
       - name: Maven clean verify
         working-directory: ${{ matrix.path }}
         shell: bash
-        run: |
-          if [[ -f mvnw ]]; then
-            bash ./mvnw --batch-mode --no-transfer-progress clean verify
-          else
-            mvn --batch-mode --no-transfer-progress clean verify
-          fi
+        run: mvn --batch-mode --no-transfer-progress --show-version clean verify
       - name: Lab integration checks
         working-directory: ${{ matrix.path }}
         shell: bash
