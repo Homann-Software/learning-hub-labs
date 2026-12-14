@@ -1,0 +1,7 @@
+embed-server --server-config=workshop.xml --std-out=echo
+batch
+/subsystem=ee/managed-executor-service=default:write-attribute(name=core-threads,value=2)
+/subsystem=ee/managed-executor-service=default:write-attribute(name=max-threads,value=2)
+/subsystem=ee/managed-executor-service=default:write-attribute(name=queue-length,value=8)
+run-batch
+stop-embedded-server

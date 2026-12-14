@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop • One WAR, two reads</title>
+<style>
+body{max-width:48rem;margin:auto;padding:1rem;font:17px/1.5 system-ui;color:#113440;background:#fffaf0}
+button{color:white;background:#06605c;font:inherit;padding:.5rem .85rem;margin:.25rem 0;border:none;border-radius:.4rem}
+button:disabled{opacity:.6} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#103746;color:#ecfcff;padding:1rem;border-radius:.5rem;font:14px/1.6 monospace}
+h1,h2{line-height:1.15} h2{margin-bottom:0}p{margin-top:.5rem}
+</style>
+<main><small>HOMANN SOFTWARE / JAVA LAB</small><h1>Workshop overview</h1>
+<p>Choose how to load both panels. Each read includes a simulated wait.</p>
+<button data-mode="sequential">One after the other</button>
+<button data-mode="concurrent">Submit both</button>
+<h2>Equipment Catalog</h2><p id="items"></p>
+<h2>Recent loans</h2><p id="loans"></p>
+<h2>Server trace</h2><p>Times in microseconds since servlet initialization. Delays in milliseconds.</p>
+<pre aria-live="polite">Ready</pre></main>
+<script>
+const buttons=document.querySelectorAll('button'), trace=document.querySelector('pre');
+async function load(mode) {
+  buttons.forEach(b=>b.disabled=true);
+  trace.textContent='Loading…';
+  try {
+    const response=await fetch('overview?mode='+mode);
+    if (!response.ok) throw Error('HTTP '+response.status);
+    const lines=(await response.text()).trim().split(/\r?\n/);
+    trace.textContent=lines.slice(0,3).join('\n');
+    for (const id of ['items','loans']) {
+      const row=lines.find(line=>line.startsWith(id+'='));
+      document.getElementById(id).textContent=row.slice(id.length+2,-1);
+    }
+  } catch(e) { trace.textContent=String(e); }
+  finally { buttons.forEach(b=>b.disabled=false); }
+}
+buttons.forEach(b=>b.onclick=()=>load(b.dataset.mode));
+load('sequential');
+</script></html>

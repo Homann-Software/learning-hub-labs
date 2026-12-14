@@ -1,0 +1,4 @@
+version
+/subsystem=ee/service=default-bindings:read-attribute(name=managed-executor-service)
+/subsystem=ee/managed-executor-service=default:read-resource(include-runtime=true)
+deployment-info
