@@ -1,0 +1,102 @@
+name: Lab release
+
+# Push a tag <lab>-v<version>, for example wildfly-jakarta-concurrency-v1.1.0.
+# The workflow packs labs/<lab> at that tag into <lab>-<version>.zip, builds and
+# tests the extracted ZIP and attaches the tested ZIP with its SHA-256 checksum to
+# a draft release. Review the draft, add the article link and publish it.
+# An existing release, draft or published, is never changed.
+
+on:
+  push:
+    tags:
+      - '*-v[0-9]*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Lab tag, for example wildfly-jakarta-concurrency-v1.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Pack and test ${{ inputs.tag || github.ref_name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    outputs:
+      lab: ${{ steps.pack.outputs.lab }}
+      version: ${{ steps.pack.outputs.version }}
+      zip_name: ${{ steps.pack.outputs.zip_name }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: Resolve lab and version from the tag
+        id: lab
+        run: bash .github/scripts/package-lab.sh resolve "$TAG"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ steps.lab.outputs.java }}
+      - name: Pack the lab and test the extracted ZIP
+        id: pack
+        run: bash .github/scripts/package-lab.sh pack "$TAG" dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lab-zip
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Draft release
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      LAB: ${{ needs.package.outputs.lab }}
+      VERSION: ${{ needs.package.outputs.version }}
+      ZIP_NAME: ${{ needs.package.outputs.zip_name }}
+      SHA256: ${{ needs.package.outputs.sha256 }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lab-zip
+          path: dist
+      - name: Check the ZIP against the tested checksum
+        working-directory: dist
+        run: |
+          sha256sum --check "$ZIP_NAME.sha256"
+          test "$(cut -d ' ' -f 1 <"$ZIP_NAME.sha256")" = "$SHA256"
+      - name: Create the draft release
+        run: |
+          if gh release list --limit 1000 --json tagName --jq '.[].tagName' | grep -Fxq "$TAG"; then
+            echo "::notice::A release for $TAG exists already. Its ZIP stays unchanged."
+            exit 0
+          fi
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          {
+            printf '%s\n\n' '<!-- Add a one-sentence summary and the Learning Hub article link, then publish. -->'
+            printf '[Download lab (ZIP)](%s) · [View source on GitHub](%s) · [Learning Hub article](%s)\n\n' \
+              "$base/releases/download/$TAG/$ZIP_NAME" "$base/tree/$TAG/labs/$LAB" "ARTICLE_URL"
+            printf 'SHA-256 of %s\n\n%s\n\n' "$ZIP_NAME" "$SHA256"
+            printf 'Packed from the tag and tested as extracted by [Lab release run %s](%s).\n' \
+              "$GITHUB_RUN_ID" "$base/actions/runs/$GITHUB_RUN_ID"
+          } >notes.md
+          gh release create "$TAG" "dist/$ZIP_NAME" \
+            --draft --verify-tag --title "$LAB $VERSION" --notes-file notes.md
