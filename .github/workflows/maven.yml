@@ -1,0 +1,84 @@
+name: Maven labs
+
+on:
+  push:
+    paths:
+      - 'labs/**'
+      - '.github/workflows/maven.yml'
+  pull_request:
+    paths:
+      - 'labs/**'
+      - '.github/workflows/maven.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Find Maven labs
+    runs-on: ubuntu-24.04
+    outputs:
+      labs: ${{ steps.labs.outputs.labs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Discover Maven lab directories
+        id: labs
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          labs = []
+          for pom in sorted(Path("labs").glob("*/pom.xml")):
+              if not pom.is_file():
+                  continue
+              lab = pom.parent
+              java_file = lab / ".java-version"
+              java = java_file.read_text(encoding="utf-8").strip() if java_file.is_file() else "21"
+              if re.fullmatch(r"[1-9][0-9]*", java) is None:
+                  raise SystemExit(f"{java_file} must contain a Java major version, such as 21.")
+              labs.append({"path": lab.as_posix(), "java": java})
+
+          print(f"Found {len(labs)} Maven lab(s).")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"labs={json.dumps(labs)}", file=output)
+          PY
+
+  verify:
+    name: Build and test ${{ matrix.path }}
+    needs: discover
+    if: needs.discover.outputs.labs != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.discover.outputs.labs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Maven clean verify
+        working-directory: ${{ matrix.path }}
+        shell: bash
+        run: |
+          if [[ -f mvnw ]]; then
+            bash ./mvnw --batch-mode --no-transfer-progress clean verify
+          else
+            mvn --batch-mode --no-transfer-progress clean verify
+          fi
+      - name: Lab integration checks
+        working-directory: ${{ matrix.path }}
+        shell: bash
+        run: |
+          if [[ -f ci-verify.sh ]]; then
+            bash ./ci-verify.sh
+          fi
