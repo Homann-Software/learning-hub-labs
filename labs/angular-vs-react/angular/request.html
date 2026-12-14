@@ -1,0 +1,31 @@
+<nav class="row"><a routerLink="/">← Catalogue</a><a routerLink="/">Reset</a></nav>
+<h1>{{ tool().name }}</h1>
+<p>{{ tool().spec }}</p>
+@if (receipt(); as result) {
+  <section class="receipt" role="status">
+    <strong>Request received</strong>
+    <p>Reference {{ result.reference }} · Awaiting approval</p>
+    <a routerLink="/">Back to catalogue</a>
+  </section>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label for="name">Name (required)</label>
+    <input id="name" required formControlName="borrower" autocomplete="off" placeholder="Use a fictional name"
+      [readOnly]="pending()" [attr.aria-invalid]="attempted && fields.borrower.invalid" aria-describedby="name-error">
+    <div id="name-error" role="alert">
+      @if (attempted && fields.borrower.invalid) { Enter a name, for example Alex. }
+    </div>
+    <div class="label"><label for="note">Pickup note (optional)</label>
+      <span class="count" id="count">{{ fields.pickupNote.value.length }} / {{ limit }}</span>
+    </div>
+    <textarea id="note" rows="2" formControlName="pickupNote" [readOnly]="pending()"
+      [attr.aria-invalid]="fields.pickupNote.invalid" aria-describedby="count note-error"></textarea>
+    <div id="note-error" role="alert">
+      @if (fields.pickupNote.invalid) { Shorten the pickup note to 120 characters. }
+    </div>
+    <label class="check"><input type="checkbox" formControlName="simulate" [attr.disabled]="pending() ? '' : null">Simulate server error</label>
+    <button class="send" [disabled]="pending()">{{ pending() ? 'Sending…' : 'Request loan' }}</button>
+    <div role="status" class="sr">{{ pending() ? 'Sending request' : '' }}</div>
+    <div role="alert">@if (failed()) { {{ failure }} }</div>
+  </form>
+}

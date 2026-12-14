@@ -10,6 +10,7 @@ Start with the article. Its **Download lab (ZIP)** link opens the tested ZIP for
 
 | Lab | Article | Edition | Stack |
 | --- | --- | --- | --- |
+| [angular-vs-react](labs/angular-vs-react) | [Angular vs. React for Beginners: Same App, Different Defaults](https://www.homannsoftware.com/2026/12/14/angular-vs-react/) | [1.0.0](https://github.com/Homann-Software/learning-hub-labs/releases/tag/angular-vs-react-v1.0.0) | Angular 22, React 19, React Router 8, Vite 8, TypeScript 6 |
 | [wildfly-jakarta-concurrency](labs/wildfly-jakarta-concurrency) | [Concurrency vs. Parallelism in Jakarta EE: One WAR, Two Tasks](https://www.homannsoftware.com/2026/12/14/wildfly-jakarta-concurrency/) | [1.0.0](https://github.com/Homann-Software/learning-hub-labs/releases/tag/wildfly-jakarta-concurrency-v1.0.0) | Java 21, Jakarta EE 11, WildFly 42.0.1 |
 
 Labs for articles published before 14 December 2026 remain available as downloads on their article pages.

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "workshop": {
+      "projectType": "application",
+      "root": "angular",
+      "sourceRoot": "angular",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/angular",
+            "browser": "angular/main.ts",
+            "index": "angular/index.html",
+            "tsConfig": "angular/tsconfig.json",
+            "styles": [
+              "shared/style.css"
+            ],
+            "baseHref": "./"
+          },
+          "configurations": {
+            "production": {
+              "optimization": true,
+              "outputHashing": "all",
+              "extractLicenses": true,
+              "sourceMap": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

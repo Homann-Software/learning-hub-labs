@@ -1,0 +1,6 @@
+{
+  "extends":"../tsconfig.json",
+  "compilerOptions":{"outDir":"../dist/ts"},
+  "angularCompilerOptions":{"strictTemplates":true},
+  "files":["main.ts"]
+}
