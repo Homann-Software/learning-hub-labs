@@ -1,12 +1,12 @@
 # One WAR, two tasks
 
-[Concurrency vs. Parallelism in Jakarta EE: One WAR, Two Tasks](https://www.homannsoftware.com/2026/12/14/wildfly-jakarta-concurrency/) (planned article URL, subject to editorial approval).
+[Concurrency vs. Parallelism in Jakarta EE: One WAR, Two Tasks](https://www.homannsoftware.com/2026/12/14/wildfly-jakarta-concurrency/).
 
 Load the tool library's Equipment Catalog and recent loans from Lending. Compare two visitors, two reads for one visitor and two CPU calculations. The read-only fixtures and delays are synthetic. There is no database in this WAR. The earlier [checkout example](https://www.homannsoftware.com/2026/11/23/java-jakarta-ee-wildfly-modular-monolith/) covers persistence and rollback.
 
 ## Prerequisites
 
-Use a full JDK 21 on PATH and set JAVA_HOME to that JDK. Set JBOSS_HOME to a **fresh, dedicated** [standard WildFly 42.0.1.Final distribution](https://github.com/wildfly/wildfly/releases/download/42.0.1.Final/wildfly-42.0.1.Final.zip). Keep the lab on loopback. The unauthenticated timing endpoints deliberately consume resources. Use available ports with offset 100, including HTTP 8180 and management 10090. Use the same OS account for server and CLI. Maven Central access is needed on the first build. Use short paths on Windows.
+Use a full JDK 21 on PATH and set JAVA_HOME to that JDK. Set JBOSS_HOME to a **fresh, dedicated** [standard WildFly 42.0.1.Final distribution](https://github.com/wildfly/wildfly/releases/download/42.0.1.Final/wildfly-42.0.1.Final.zip). Keep the lab on loopback. The unauthenticated timing endpoints deliberately consume resources. Use available ports with offset 100, including HTTP 8180 and management 10090. Use the same OS account for server and CLI. Maven Central access is needed on the first build. If the wrapper stops with "Failed to fetch", Maven Central may be limiting requests from your address. Wait a minute and run the command again. Use short paths on Windows.
 
 Tested on Windows 11 x64, Temurin 21.0.13.1+2, Maven Wrapper 3.3.4 (only-script), Apache Maven 3.9.11, Jakarta EE Web API 11.0.0 (provided), regular WildFly 42.0.1.Final. A platform-thread CPU clock enabled in the server JVM is required for case 3. Multiple available CPUs make a positive observation possible.
 
@@ -49,7 +49,7 @@ Open [the overview](http://127.0.0.1:8180/workshop/) and try both buttons. Stop 
 & $cli --connect $ctl --command=shutdown
 ```
 
-## Bash equivalent (provided for convenience, Windows was tested)
+## Bash equivalent (Windows was tested by hand, Linux runs in CI)
 
 Export JAVA_HOME and JBOSS_HOME as above, using local Unix paths in both shells. Put "$JAVA_HOME/bin" first on PATH. Use a fresh server directory.
 

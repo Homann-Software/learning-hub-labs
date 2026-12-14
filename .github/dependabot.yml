@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Keep the SHA-pinned actions current. The Maven dependencies of the labs are
+  # left alone on purpose: each lab edition documents the versions it was tested with.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - '*'

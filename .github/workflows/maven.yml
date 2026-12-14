@@ -2,13 +2,21 @@ name: Maven labs
 
 on:
   push:
+    branches:
+      - '**'
     paths:
       - 'labs/**'
+      - '.github/scripts/**'
       - '.github/workflows/maven.yml'
   pull_request:
     paths:
       - 'labs/**'
+      - '.github/scripts/**'
       - '.github/workflows/maven.yml'
+  schedule:
+    # Once a month: notice when a download or dependency of a lab on main breaks.
+    - cron: '23 5 3 * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -66,14 +74,9 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-      - name: Maven clean verify
-        working-directory: ${{ matrix.path }}
+          cache: maven
+      - name: Build and test with the lab's own Maven setup
         shell: bash
-        run: mvn --batch-mode --no-transfer-progress --show-version clean verify
-      - name: Lab integration checks
-        working-directory: ${{ matrix.path }}
-        shell: bash
-        run: |
-          if [[ -f ci-verify.sh ]]; then
-            bash ./ci-verify.sh
-          fi
+        env:
+          LAB_PATH: ${{ matrix.path }}
+        run: bash .github/scripts/build-lab.sh "$LAB_PATH"
