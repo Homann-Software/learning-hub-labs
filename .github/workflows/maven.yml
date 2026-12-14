@@ -21,6 +21,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Maven Central answers shared runner addresses with HTTP 429, at times for minutes.
+  # CI therefore resolves from Google's mirror of Maven Central; see .github/scripts/build-lab.sh.
+  MAVEN_CENTRAL_MIRROR: https://maven-central.storage-download.googleapis.com/maven2
+
 jobs:
   discover:
     name: Find Maven labs
