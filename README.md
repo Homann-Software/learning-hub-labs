@@ -30,7 +30,7 @@ Original lab code and accompanying lab documentation in this repository are avai
 
 ## Lab build checks
 
-The [Maven labs workflow](.github/workflows/maven.yml) runs on pushes and pull requests that touch `labs/`, `.github/scripts/` or the workflow, once a month and on demand. It discovers labs with a `pom.xml` in the root of their own folder and runs [build-lab.sh](.github/scripts/build-lab.sh) for each one. The script builds with the lab's Maven Wrapper, as readers do, or with the Maven on the runner if a lab has no wrapper, and runs `clean verify`. Maven Central sometimes answers shared runner addresses with HTTP 429, so the script retries the wrapper's one-time Maven download.
+The [Maven labs workflow](.github/workflows/maven.yml) runs on pushes and pull requests that touch `labs/`, `.github/scripts/` or the workflow, once a month and on demand. It discovers labs with a `pom.xml` in the root of their own folder and runs [build-lab.sh](.github/scripts/build-lab.sh) for each one. The script builds with the lab's Maven Wrapper, as readers do, or with the Maven on the runner if a lab has no wrapper, and runs `clean verify`. Maven Central answers shared runner addresses with HTTP 429, at times for minutes, so CI resolves the Maven distribution, dependencies and plugins from Google's mirror of Maven Central. The wrapper still checks the Maven distribution against the lab's SHA-256 sum, and Maven fails on checksum mismatches. Readers keep using Maven Central.
 
 Java 21 is the default. Add a `.java-version` file with a major version such as `25` to a lab that needs a different JDK. For tests that need a running server, a lab can supply a `ci-verify.sh` script. It runs from that lab's folder after Maven succeeds.
 
