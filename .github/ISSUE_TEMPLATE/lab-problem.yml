@@ -1,0 +1,43 @@
+name: A lab does not run as described
+description: Report a problem with a lab, its release ZIP or the steps in its article.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying a lab. Please follow the lab README step by step before reporting.
+        For a security problem, use the security policy of this repository instead of an issue.
+  - type: input
+    id: lab
+    attributes:
+      label: Lab and edition
+      placeholder: wildfly-jakarta-concurrency 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where does your copy come from?
+      options:
+        - Release ZIP
+        - A clone of main
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, output of `java -version`, server version and how you ran Maven (wrapper or installed Maven).
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      description: The command you ran and its output, including the last 30 lines around the error.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
