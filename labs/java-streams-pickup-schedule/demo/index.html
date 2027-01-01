@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which cars are due next? · Java Streams</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:flow-root;color:#132f43;background:#f3f7f8;font:16px/1.4 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:890px;margin:auto;background:white;border-radius:15px;overflow:hidden;border:1px solid #c1d1da}
+header{background:#102a40;color:#fff;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(20px,4vw,25px);line-height:1.2;margin:3px 0}
+.eyebrow{letter-spacing:.13em;font-weight:700;font-size:12px;color:#8ce4d0}
+.clock{font-size:19px;font-weight:700;border-left:1px solid #547283;padding-left:16px}
+.clock small{display:block;font-size:13px;font-weight:400}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;padding:15px 20px 10px;background:#f3f7f8}
+fieldset{flex:1 1 232px;padding:0;border:0;margin:0;min-width:0}
+legend{font-weight:650;font-size:14px;padding:0 0 6px}
+.group{display:flex;gap:4px}
+label{position:relative;cursor:pointer;flex:1;min-width:0}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;opacity:0}
+label span{min-height:44px;border-radius:7px;display:flex;align-items:center;justify-content:center;border:1px solid #94adbc;background:white;font-weight:650;font-size:15px}
+input:checked+span{background:#0b5a68;color:white;border:2px solid #07394d;box-shadow:inset 0 -3px #79e1ca}
+input:focus-visible+span{outline:3px solid #c34a00;outline-offset:2px}
+.key{padding:4px 20px 13px;background:#f3f7f8;display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.key span:first-child{color:#69420b}
+.key span:nth-child(2){color:#882f3f}
+.flow{padding:5px 20px 15px}
+section{display:flex;align-items:center;gap:10px;padding:12px 0;position:relative}
+section+section{border-top:1px solid #dce5eb}
+h2{font-size:16px;margin:0;flex:0 0 132px;line-height:1.25}
+h2 small{font-weight:450;color:#486075;font-size:14px;display:block;margin-top:3px}
+.row{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
+.card{min-width:0;text-align:center;padding:5px 0;border-radius:7px;border:1px solid #b5cbd6;background:#edf4fa;font-size:15px;line-height:1.32}
+.card strong{display:block;font-size:17px}
+.card.star strong:after{content:"★";color:#905200;font-size:13px;padding-left:2px}
+.card.star{outline:2px solid #bb760b;outline-offset:-2px}
+.card.cancel{color:#862638;background:#ffeff1;border-color:#c9808a;text-decoration:line-through}
+.card.keep{background:#dcf6ec;color:#095347;border-color:#4ca99a}
+.card.out{color:#526371;background:#f8fafb;border:1px dashed #778b99;text-decoration:line-through}
+.out strong:after{content:" ×"}
+.out.star strong:after{content:"★×"}
+.bottom{display:grid;grid-template-columns:1fr 1.14fr;margin:0 20px 16px;gap:12px}
+.result,pre{padding:15px 17px;border-radius:10px;margin:0}
+.result{background:#e2f6ef;color:#11493d}
+.result.warn{background:#fff2dc;color:#643308}
+.result b{font-size:14px}
+output{display:block;font:700 clamp(19px,4vw,24px)/1.4 Consolas,monospace;margin:7px 0}
+#missing{font-size:15px;line-height:1.5}
+pre{background:#102a40;color:#edf8fb;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px;align-content:center}
+code{font-family:Consolas,"Liberation Mono",monospace}
+em{font-style:normal;color:#ffca81}
+footer{padding:0 20px 17px;font-size:14px;color:#425a6b}
+@media(max-width:620px){
+header{padding:14px}.controls{padding:12px 12px 10px;gap:10px 15px}
+.key{padding:4px 12px 10px;gap:3px 12px;font-size:13px}
+.flow{padding:2px 12px 6px}section{display:block;padding:9px 0}
+h2{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;font-size:15px}
+h2 small{margin:0;font-size:13px}
+.row{gap:4px}.card{font-size:clamp(12px,3.55vw,15px);padding:4px 0}.card strong{font-size:16px}
+.bottom{grid-template-columns:1fr;margin:0 12px 12px;gap:9px}
+.result,pre{padding:12px 14px}output{margin:1px 0}
+footer{padding:0 13px 15px}.clock{padding-left:10px}
+}
+@media(max-width:319px){.row{grid-template-columns:repeat(3,1fr)}.card{font-size:14px}.clock{font-size:16px}pre{font-size:14px}}
+@media(min-width:320px) and (max-width:390px){.card{font-size:13px}}
+@media(forced-colors:active){input:checked+span{outline:3px solid Highlight;outline-offset:-4px}.card.star{outline-color:Highlight}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">JAVA 25 · INTERACTIVE</div><h1>Which cars are due next?</h1></div><div class="clock">08:00<small>Berlin</small></div></header>
+<div class="controls">
+<fieldset><legend>Operation order</legend><div class="group">
+<label><input name="order" type="radio" value="limitFirst" checked><span>Limit first</span></label>
+<label><input name="order" type="radio" value="sortFirst"><span>Sort first</span></label>
+</div></fieldset>
+<fieldset><legend>Number of pickups</legend><div class="group">
+<label><input name="count" type="radio" value="1"><span>1</span></label>
+<label><input name="count" type="radio" value="2"><span>2</span></label>
+<label><input name="count" type="radio" value="3" checked><span>3</span></label>
+<label><input name="count" type="radio" value="4"><span>4</span></label>
+<label><input name="count" type="radio" value="5"><span>5</span></label>
+</div></fieldset>
+</div>
+<div class="key"><span>★ E earliest</span><span><s>B</s> cancelled</span><span>✓ kept</span><span>× cut by limit</span></div>
+<noscript>Enable JavaScript to change the schedule. The README lists all ten results.</noscript>
+<div class="flow" id="flow"></div>
+<div class="bottom">
+<div class="result" role="status" aria-atomic="true"><b>Returned IDs</b><output id="result"></output><div id="missing"></div></div>
+<pre aria-label="Java code"><code id="java"></code></pre>
+</div>
+<footer>Interactive visualization of Java results. Each row shows the logical effect of one operation. The JVM can combine or optimize steps. The browser reads data generated by the lab.</footer>
+</main>
+<script type="application/json" id="java-data">{"input":[{"id":"A","time":"10:30","confirmed":true},{"id":"B","time":"08:15","confirmed":false},{"id":"C","time":"09:00","confirmed":true},{"id":"D","time":"11:15","confirmed":true},{"id":"E","time":"08:30","confirmed":true},{"id":"F","time":"09:30","confirmed":true}],"filtered":["A","C","D","E","F"],"sorted":["E","C","F","A","D"],"cases":[{"n":1,"limited":["A"],"limitFirst":["A"],"sortFirst":["E"]},{"n":2,"limited":["A","C"],"limitFirst":["C","A"],"sortFirst":["E","C"]},{"n":3,"limited":["A","C","D"],"limitFirst":["C","A","D"],"sortFirst":["E","C","F"]},{"n":4,"limited":["A","C","D","E"],"limitFirst":["E","C","A","D"],"sortFirst":["E","C","F","A"]},{"n":5,"limited":["A","C","D","E","F"],"limitFirst":["E","C","F","A","D"],"sortFirst":["E","C","F","A","D"]}]}</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('java-data').textContent);
+const flow = document.getElementById('flow');
+const lookup = Object.fromEntries(data.input.map(p => [p.id, p]));
+const choice = name => document.querySelector('input[name="'+name+'"]:checked').value;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function draw() {
+  const order = choice('order'), n = Number(choice('count'));
+  const limitFirst = order === 'limitFirst';
+  const record = data.cases.find(item => item.n === n);
+  const ids = record[order];
+  const missing = record.sortFirst.filter(id => !ids.includes(id));
+  const before = new Map(Array.from(flow.querySelectorAll('.card'), el => [el.dataset.key, el.getBoundingClientRect()]));
+  flow.replaceChildren();
+  function stage(key, title, detail, entries, cut = false, final = false) {
+    const section = document.createElement('section');
+    section.dataset.stage = key;
+    section.innerHTML = '<h2>'+title+'<small>'+detail+'</small></h2><div class="row" role="list"></div>';
+    entries.forEach((id, i) => {
+      const row = lookup[id];
+      const state = !row.confirmed ? 'cancel' : cut && i >= n ? 'out' : cut || final ? 'keep' : 'active';
+      const card = document.createElement('div');
+      card.setAttribute('role','listitem');
+      card.className = 'card '+state+(id === 'E' ? ' star' : '');
+      card.dataset.key = key + id;
+      card.dataset.id = id;
+      const label = {cancel:'cancelled',out:'excluded',keep:'selected',active:'confirmed'}[state];
+      card.setAttribute('aria-label', id+' at '+row.time+', '+label+(id==='E'?', earliest confirmed':''));
+      card.innerHTML = '<strong>'+id+(state === 'keep' ? '✓' : '')+'</strong>'+row.time;
+      section.lastElementChild.append(card);
+    });
+    flow.append(section);
+  }
+  stage('input','Source','Input order',data.input.map(p=>p.id));
+  stage('filter','filter()','Confirmed only',data.filtered);
+  const sort = () => stage('sort','sorted()','Time, then ID',limitFirst ? ids : data.sorted,false,limitFirst);
+  const limit = () => stage('limit','limit('+n+')','Keep the first '+n,limitFirst ? record.limited.concat(data.filtered.slice(n)) : data.sorted,true);
+  if (limitFirst) { limit(); sort(); } else { sort(); limit(); }
+  document.getElementById('result').textContent = '['+ids.join(', ')+']';
+  document.querySelector('.result').classList.toggle('warn', missing.length > 0);
+  document.getElementById('missing').textContent = missing.length
+    ? 'Missing '+missing.map(id=>id+' at '+lookup[id].time).join(' and ')+'.'
+    : n === 1 ? 'The earliest confirmed pickup is on the list.' : 'The next '+n+' pickups are all in time order.';
+  const ops = ['.limit('+n+')', '.sorted(byTime)'];
+  if (!limitFirst) ops.reverse();
+  document.getElementById('java').innerHTML = '<em>var</em> result = pickups.stream()\n    .filter(Pickup::confirmed)\n    <em>'+ops.join('\n    ')+'</em>\n    .map(Pickup::id)\n    .toList();';
+  if (!reduced.matches && before.size) {
+    flow.querySelectorAll('.card').forEach(el => {
+      const old = before.get(el.dataset.key), now = el.getBoundingClientRect();
+      if (!el.animate) return;
+      const from = old ? {transform:'translate('+(old.x-now.x)+'px,'+(old.y-now.y)+'px)'} : {opacity:0};
+      el.animate([from, {transform:'none',opacity:1}],{duration:270,easing:'ease-out'});
+    });
+  }
+}
+document.addEventListener('change',draw);
+draw();
+if (window.parent !== window) {
+  function resize() {
+    parent.postMessage({type:'hs-pickups-height', height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+  }
+  new ResizeObserver(resize).observe(document.body);
+  resize();
+}
+</script>
+</body>
+</html>
